@@ -1,0 +1,632 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/windowRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/exp_bg">
+
+    <net.everythingyuan.terminalcalendar.ui.AmbientStarfieldView
+        android:id="@+id/starfieldView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/rootScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/pageRoot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="24dp">
+
+            <!-- Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="&gt;&gt;&gt; "
+                    android:textColor="@color/exp_green_fg"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvAppTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/app_name_en"
+                    android:textColor="@color/exp_text_primary"
+                    android:textSize="14.5sp" />
+
+                <TextView
+                    android:id="@+id/versionBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:background="@drawable/bg_pill_neutral"
+                    android:paddingHorizontal="5dp"
+                    android:paddingVertical="2dp"
+                    android:text="v0.1.0"
+                    android:textColor="@color/exp_text_muted"
+                    android:textSize="9.5sp" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/soundToggleBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="44dp"
+                    android:paddingHorizontal="5dp"
+                    android:text="[音效 ON]"
+                    android:textColor="@color/exp_green_fg"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/settingsBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="44dp"
+                    android:paddingStart="3dp"
+                    android:paddingEnd="1dp"
+                    android:text="[设置]"
+                    android:textColor="@color/exp_accent"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Reorderable 6-module container -->
+            <LinearLayout
+                android:id="@+id/modulesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Module 1: cmd > -->
+                <LinearLayout
+                    android:id="@+id/panelCmd"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_terminal_panel"
+                    android:orientation="vertical"
+                    android:padding="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_terminal_bar"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="cmd &gt;"
+                            android:textColor="@color/exp_panel_bar_title"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/btnCmdHelp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="4dp"
+                            android:text="[/help ?]"
+                            android:textColor="@color/exp_text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/exp_card_stroke" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/etCmdInput"
+                                android:layout_width="0dp"
+                                android:layout_height="42dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_input_rounded"
+                                android:hint="&gt; 明天早上七点刷牙 #日常"
+                                android:imeOptions="actionGo"
+                                android:importantForAutofill="no"
+                                android:inputType="text"
+                                android:paddingHorizontal="10dp"
+                                android:singleLine="true"
+                                android:textColor="@color/exp_text_primary"
+                                android:textColorHint="@color/exp_text_hint"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/btnCmdRun"
+                                android:layout_width="wrap_content"
+                                android:layout_height="42dp"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/bg_terminal_action"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:gravity="center"
+                                android:paddingHorizontal="12dp"
+                                android:text="[执行]"
+                                android:textColor="@color/exp_green_fg"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- Terminal stdout execution receipt -->
+                        <LinearLayout
+                            android:id="@+id/cmdOutputBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_input_rounded"
+                            android:orientation="vertical"
+                            android:padding="8dp"
+                            android:visibility="gone">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/tvCmdEcho"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="$"
+                                    android:textColor="@color/exp_text_muted"
+                                    android:textSize="10.5sp" />
+
+                                <TextView
+                                    android:id="@+id/btnCmdDismissOutput"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:paddingHorizontal="6dp"
+                                    android:paddingVertical="2dp"
+                                    android:text="[×]"
+                                    android:textColor="@color/exp_text_muted"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvCmdResult"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:lineSpacingExtra="2dp"
+                                android:textColor="@color/exp_green_fg"
+                                android:textSize="11.5sp" />
+
+                            <LinearLayout
+                                android:id="@+id/cmdActionRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:id="@+id/btnCmdViewEvent"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/bg_terminal_action"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:foreground="?attr/selectableItemBackground"
+                                    android:gravity="center"
+                                    android:paddingHorizontal="10dp"
+                                    android:text="[查看日程 →]"
+                                    android:textColor="@color/exp_accent"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/btnCmdUndoEvent"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="32dp"
+                                    android:layout_marginStart="8dp"
+                                    android:background="@drawable/bg_terminal_action"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:foreground="?attr/selectableItemBackground"
+                                    android:gravity="center"
+                                    android:paddingHorizontal="10dp"
+                                    android:text="[撤销]"
+                                    android:textColor="@color/exp_red_fg"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvCmdHint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="# 示例: 明天早上七点刷牙 · 12/25 聚餐 #纪念 · /today · /go 2027-02"
+                            android:textColor="@color/exp_text_muted"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Module 2: time.bar -->
+                <LinearLayout
+                    android:id="@+id/panelTimeBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_terminal_panel"
+                    android:orientation="vertical"
+                    android:padding="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_terminal_bar"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="time.bar"
+                            android:textColor="@color/exp_panel_bar_title"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/btnTimeBarToggle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="[YEAR ↻]"
+                            android:textColor="@color/exp_accent"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvTimeBarPercent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="--%"
+                            android:textColor="@color/exp_purple_bright"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/exp_card_stroke" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="10dp">
+
+                        <net.everythingyuan.terminalcalendar.ui.PixelTimeBarView
+                            android:id="@+id/pixelTimeBarView"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp" />
+
+                        <TextView
+                            android:id="@+id/tvTimeBarDetail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="# 年度时间进度"
+                            android:textColor="@color/exp_text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Module 3: today.json -->
+                <LinearLayout
+                    android:id="@+id/panelTodayJson"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_terminal_panel"
+                    android:orientation="vertical"
+                    android:padding="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_terminal_bar"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="today.json"
+                            android:textColor="@color/exp_panel_bar_title"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvTodayBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="TODAY"
+                            android:textColor="@color/exp_green_fg"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/exp_card_stroke" />
+
+                    <TextView
+                        android:id="@+id/tvTodayJson"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="4dp"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="10dp"
+                        android:textColor="@color/exp_text_primary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <!-- Module 4: month.cal -->
+                <LinearLayout
+                    android:id="@+id/panelMonthCal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_terminal_panel"
+                    android:orientation="vertical"
+                    android:padding="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_terminal_bar"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <TextView
+                            android:id="@+id/tvMonthTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="month.cal · 2026-12"
+                            android:textColor="@color/exp_panel_bar_title"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/btnPrevMonth"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="[&lt;]"
+                            android:textColor="@color/exp_accent"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/btnJumpToday"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="[今天]"
+                            android:textColor="@color/exp_green_fg"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/btnNextMonth"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="[&gt;]"
+                            android:textColor="@color/exp_accent"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/exp_card_stroke" />
+
+                    <net.everythingyuan.terminalcalendar.ui.MonthCalendarView
+                        android:id="@+id/monthCalendarView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <!-- Module 5: agenda.log -->
+                <LinearLayout
+                    android:id="@+id/panelAgendaLog"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_terminal_panel"
+                    android:orientation="vertical"
+                    android:padding="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_terminal_bar"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <TextView
+                            android:id="@+id/tvAgendaHeader"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="agenda.log"
+                            android:textColor="@color/exp_panel_bar_title"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/btnAddEvent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingHorizontal="6dp"
+                            android:text="[+ 新建]"
+                            android:textColor="@color/exp_green_fg"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/exp_card_stroke" />
+
+                    <TextView
+                        android:id="@+id/tvAgendaEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="16dp"
+                        android:text="# 当天暂无日程，点击 [+ 新建] 或上方 cmd &gt; 录入"
+                        android:textColor="@color/exp_text_muted"
+                        android:textSize="11.5sp" />
+
+                    <LinearLayout
+                        android:id="@+id/agendaListContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="8dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- Module 6: activity.map -->
+                <LinearLayout
+                    android:id="@+id/panelActivityMap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_terminal_panel"
+                    android:orientation="vertical"
+                    android:padding="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_terminal_bar"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="activity.map"
+                            android:textColor="@color/exp_panel_bar_title"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvHeatmapSummary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="近 20 周 · 0 项"
+                            android:textColor="@color/exp_text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/exp_card_stroke" />
+
+                    <net.everythingyuan.terminalcalendar.ui.ActivityHeatmapView
+                        android:id="@+id/activityHeatmapView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" />
+
+                    <TextView
+                        android:id="@+id/tvHeatmapSelectedInfo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="10dp"
+                        android:text="# 点击像素方块可预览并跳转至对应日期"
+                        android:textColor="@color/exp_text_muted"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

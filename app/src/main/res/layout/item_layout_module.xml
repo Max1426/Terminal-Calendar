@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/bg_terminal_action"
+    android:gravity="center_vertical"
+    android:minHeight="52dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="6dp">
+
+    <TextView
+        android:id="@+id/tvModIndex"
+        android:layout_width="26dp"
+        android:layout_height="wrap_content"
+        android:text="01"
+        android:textColor="@color/exp_green_fg"
+        android:textSize="11.5sp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/tvModId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="cmd &gt;"
+            android:textColor="@color/exp_accent"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvModDesc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="终端快捷指令栏"
+            android:textColor="@color/exp_text_muted"
+            android:textSize="10.5sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/btnMoveUp"
+        android:layout_width="42dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_terminal_action"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center"
+        android:text="[↑]"
+        android:textColor="@color/exp_accent"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/btnMoveDown"
+        android:layout_width="42dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_terminal_action"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center"
+        android:text="[↓]"
+        android:textColor="@color/exp_accent"
+        android:textSize="12sp" />
+</LinearLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name_en">Terminal Calendar</string>
+    <string name="app_name_zh">终端日历</string>
+    <string name="settings_title">设置中心</string>
+    <string name="notif_channel_name">日程提醒</string>
+    <string name="notif_channel_desc">Terminal Calendar 本地日程到期通知</string>
+</resources>

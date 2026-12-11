@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="color_launcher_background">#000000</color>
+
+    <color name="exp_bg">#000000</color>
+    <color name="exp_nav_bar">#000000</color>
+    <color name="exp_card_bg">#F2090C11</color>
+    <color name="exp_panel_bar_bg">#0E1219</color>
+    <color name="exp_panel_bar_title">#AEBACA</color>
+    <color name="exp_card_stroke">#292F39</color>
+    <color name="exp_surface_subtle">#0D1117</color>
+    <color name="exp_surface_subtle_stroke">#292F39</color>
+    <color name="exp_input_bg">#070A0F</color>
+    <color name="exp_input_stroke">#292F39</color>
+    <color name="exp_outline_stroke">#292F39</color>
+    <color name="exp_pill_bg">#131822</color>
+
+    <color name="exp_text_primary">#E1E5EC</color>
+    <color name="exp_text_secondary">#B0B8C5</color>
+    <color name="exp_text_muted">#858F9E</color>
+    <color name="exp_text_punct">#ACB5C2</color>
+    <color name="exp_text_hint">#5C6676</color>
+
+    <color name="exp_accent">#82AAFF</color>
+    <color name="exp_purple_accent">#C4A5FF</color>
+    <color name="exp_purple_bright">#D3BCFF</color>
+    <color name="exp_btn_primary">#2B5CD9</color>
+    <color name="exp_btn_danger">#B93838</color>
+    <color name="exp_btn_disabled_bg">#161B24</color>
+    <color name="exp_btn_disabled_fg">#5C6676</color>
+    <color name="exp_mode_tab_selected_bg">#162236</color>
+
+    <color name="exp_today_bg">#0F2418</color>
+    <color name="exp_today_stroke">#A6D99B</color>
+    <color name="exp_selected_bg">#162236</color>
+    <color name="exp_selected_stroke">#82AAFF</color>
+
+    <color name="exp_green_bg">#0F2418</color>
+    <color name="exp_green_fg">#A6D99B</color>
+    <color name="exp_blue_bg">#111E36</color>
+    <color name="exp_blue_fg">#82AAFF</color>
+    <color name="exp_amber_bg">#241D0E</color>
+    <color name="exp_amber_fg">#E5C07B</color>
+    <color name="exp_red_bg">#261215</color>
+    <color name="exp_red_fg">#FF8282</color>
+
+    <color name="exp_heat_0">#141820</color>
+    <color name="exp_heat_1">#13294A</color>
+    <color name="exp_heat_2">#1E4A8A</color>
+    <color name="exp_heat_3">#4280E0</color>
+    <color name="exp_heat_4">#82BAFF</color>
+</resources>

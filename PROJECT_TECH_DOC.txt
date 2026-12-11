@@ -1,0 +1,262 @@
+================================================================================
+Terminal Calendar（终端日历）项目简介与技术文档
+================================================================================
+
+版本：v0.1.2 (versionCode = 102)
+包名 / Application ID：net.everythingyuan.terminalcalendar
+最低系统要求：Android 8.0 (minSdk = 26) / compileSdk = 35 / targetSdk = 35
+网络权限：无（完全离线运行，未声明 INTERNET 权限）
+
+--------------------------------------------------------------------------------
+一、项目简介（Project Overview）
+--------------------------------------------------------------------------------
+
+Terminal Calendar 是一款原生 Android 极客终端风格（Terminal Aesthetic）本地日历与日程管理应用。
+设计灵感来源于终端命令行、JSON 状态面板、像素进度条与代码贡献热力图，在不依赖联网与云端账号的前提下，提供完整、可定制的离线日程管理、中国农历与二十四节气、节假日倒计时以及自然语言快捷指令体验。
+
+核心设计特性：
+1. 纯正终端交互与视觉美学
+   - 搭载开源像素字体 Fusion Pixel（fusion_pixel_12px_zh_hans.ttf，SIL OFL 1.1 协议）。
+   - 支持深色（极黑 AMOLED #000000）、浅色（#F5F7FA）与跟随系统三种主题方案。
+   - 动态星空粒子背景（AmbientStarfieldView）与 28ms 合成终端按键音效（TerminalSoundController + yuan_click.wav）。
+   - 桌面与顶栏默认英文显示为 "Terminal Calendar"，可在设置中一键切换为中文 "终端日历"，并支持 3 种像素发光桌面图标（深色/浅色柔和/浅色鲜艳）及跟随主题自动切换（通过 6 组 Manifest activity-alias 无缝切换，无需重启杀进程）。
+
+2. 六大可自由排序的主页模块（HomeModule）
+   用户可在「设置中心」自定义各模块的上下展示顺序（默认顺序如下）：
+   - [cmd >]        终端快捷指令栏：支持斜杠指令（/today, /next, /go, /help）与中文自然语言短句录入。
+   - [time.bar]     时间进度像素流光条：支持「年度进度 / 当日进度」切换及像素呼吸动画。
+   - [today.json]   JSON 格式今日状态总览：实时展示公历日期、农历干支生肖月日、主要节日倒计时与日程统计。
+   - [month.cal]    月历主网格：支持周一/周日起始切换、农历/节气/节日角标、多分类像素密度点标记。
+   - [agenda.log]   当日日程清单：按完成状态与时间排序，支持打卡完成、编辑、删除与新建弹窗。
+   - [activity.map] 日程密度热力图：类似 GitHub Contribution Graph 的多周活跃度方块视图，点击方块快速定位日期。
+
+3. 纯离线农历、二十四节气与节日倒计时
+   - 内置 1900–2100 年打包农历位图数据与 UTC+8 天文算法二十四节气计算。
+   - 内置常用公历/农历节日及冬至倒计时（如元旦、除夕、春节、元宵节、清明、劳动节、端午节、中秋节、国庆节、冬至）。
+   - 预留 HolidayRuleProvider 调休规则扩展接口（v0.1.x 默认使用 OfflineNoOpRuleProvider 离线空实现）。
+
+--------------------------------------------------------------------------------
+二、技术栈与构建配置（Tech Stack & Build Config）
+--------------------------------------------------------------------------------
+
+1. 构建环境
+   - 构建工具：Gradle 8.10.2（Gradle Wrapper）
+   - Android Gradle Plugin (AGP)：8.8.0
+   - 语言与编译器：Kotlin 2.1.0 / JVM Target 17
+   - 注解处理：KSP 2.1.0-1.0.29（用于 Room 编译期代码生成）
+   - Build Tools：35.0.0
+   - Release 构建配置：启用 R8 代码混淆压缩（isMinifyEnabled = true）与资源收缩（isShrinkResources = true）
+
+2. 核心依赖（app/build.gradle.kts）
+   - androidx.core:core-ktx:1.15.0
+   - androidx.appcompat:appcompat:1.7.0
+   - androidx.activity:activity-ktx:1.9.3
+   - androidx.recyclerview:recyclerview:1.3.0
+   - com.google.android.material:material:1.6.1
+   - org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1
+   - androidx.room:room-runtime / room-ktx / room-compiler : 2.6.1
+   - junit:junit:4.13.2（本地单元测试）
+
+3. 系统权限（AndroidManifest.xml）
+   - android.permission.POST_NOTIFICATIONS（Android 13+ 通知权限）
+   - android.permission.RECEIVE_BOOT_COMPLETED（设备重启后自动恢复本地闹钟提醒）
+   - android.permission.SCHEDULE_EXACT_ALARM（准时日程闹钟调度）
+
+--------------------------------------------------------------------------------
+三、架构设计与核心模块说明（Architecture & Modules）
+--------------------------------------------------------------------------------
+
+项目采用轻量化单模块（:app）分层结构，基于 Kotlin 协程 + Room 本地数据库 + 原生 View/Canvas 自定义控件实现：
+
+1. 应用入口与页面层
+   - TerminalCalendarApp.kt
+     初始化主题模式、同步桌面 Launcher Identity、创建通知渠道（terminal_calendar_reminders）、初始化音频控制器并监听前后台生命周期。
+   - MainActivity.kt
+     主页控制器。负责加载与序列化刷新数据（reloadJob + fetchAllData()）、按 AppPrefs.savedModuleOrder() 动态编排 6 大模块、绑定月历/热力图/时间流光条/日程列表/CMD 执行与回执卡片。
+   - SettingsActivity.kt
+     设置中心。支持切换主题、桌面图标样式、应用名称（EN/ZH）、首日（周一/周日）、农历开关、流光条模式/动画、按键音效以及模块拖拽/上下移动排序与重置。
+
+2. 本地持久化层（data/）
+   - CalendarDatabase.kt：Room 数据库（文件名 terminal_calendar.db，version = 1）。
+   - EventEntity.kt（表名 calendar_events，索引 dateIso）：
+     字段包含 id, title, dateIso (YYYY-MM-DD), isAllDay, startMinute (0..1439), endMinute, categoryId, isDone, reminderMinutesBefore (-1 无提醒, 0 准点, 15, 30, 60), notes, createdAtMs。
+   - EventCategory.kt：内置 4 种日程分类：
+     * WORK ("work", "工作", exp_accent)
+     * LIFE ("life", "日常", exp_green_fg)
+     * IMPORTANT ("important", "重要", exp_red_fg)
+     * SPECIAL ("special", "纪念", exp_purple_accent)
+   - EventDao.kt：提供按日查询、区间查询、按日聚合计数、下一个待办日期检索、状态更新及批量清理等 suspend DAO 方法。
+
+3. 指令与自然语言解析引擎（command/）
+   - TerminalCommandParser.kt：
+     离线解析两类输入：
+     (a) 斜杠系统指令：
+         /today (/t)           -> 跳转到今天
+         /next (/n)            -> 跳转到下一条待办日程所在日期
+         /go YYYY-MM[-DD] (/g) -> 跳转到指定月份或日期
+         /help (/h, /?)        -> 显示语法帮助卡片
+     (b) 快捷日程与中文自然语言解析（支持全角冒号归一化）：
+         * 相对日期识别：今天/今日/今早/今晚、明天/明日/明早/明晚、后天、大后天、本周X/下周X/星期X
+         * 明确日期识别：YYYY-MM-DD、YYYY年M月D日、M月D日、M/D、M-D
+         * 时间段与中文时间识别：HH:MM-HH:MM、上午/下午/晚上 + 点/时/半/一刻/三刻/中文数字（如“明天早上七点刷牙”自动解析至次日 07:00-08:00）
+         * 常见口语前缀清洗（如“假设我”“帮我记一下”“我要去”等）
+         * 分类与提醒标签解析：#工作/#日常/#重要/#纪念，@准时/@15m/@30m/@1h
+
+4. 农历与节假日引擎（calendar/）
+   - LunarCalendar.kt：1900–2100 年离线农历转换（含闰月与干支生肖计算）及 24 节气太阳黄经算法。
+   - HolidayEngine.kt：综合公历节日、农历传统节日、除夕与二十四节气，生成指定日期角标及未来主要节日倒计时列表（UpcomingHoliday）。
+
+5. 本地提醒调度（alarm/）
+   - EventReminderScheduler.kt：基于 AlarmManager 计算触发时间戳并注册精确/兼容闹钟；全天日程若开启提醒默认按当天 09:00 触发基准计算。
+   - ReminderReceiver.kt：接收闹钟广播并弹出高优先级本地通知（支持点击直达对应日期）。
+   - BootReceiver.kt：监听 ACTION_BOOT_COMPLETED，开机后从数据库重新调度所有未完成的提醒任务。
+
+6. 自定义 UI 与桌面身份切换（ui/）
+   - MonthCalendarView.kt / ActivityHeatmapView.kt / PixelTimeBarView.kt / PixelBarRenderer.kt / AmbientStarfieldView.kt：基于 Canvas 绘制像素方块热力图、流光进度条、月历网格及微弱星尘背景。
+   - AgendaAdapter.kt（AgendaListRenderer）：直接在 LinearLayout（agendaListContainer）中绑定与复用日程条目视图，避免在 ScrollView 中嵌套 wrap_content RecyclerView 引发的高度测量裁剪问题。
+   - EventEditorDialog.kt：可视化新建与编辑日程弹窗。
+   - AppIdentityManager.kt：根据语言与图标偏好启用对应的 <activity-alias> 并禁用其余别名（PackageManager.DONT_KILL_APP）。
+
+7. 偏好设置与音效（prefs/ & audio/）
+   - AppPrefs.kt：基于 SharedPreferences（terminal_calendar_ui）持久化主题、应用名语言、图标模式、模块排序（normalizeModuleOrder 自动补全与去重）、周起始日、农历显示、时间条模式/动画开关及音效开关。
+   - TerminalSoundController.kt：管理 SoundPool 播放 R.raw.yuan_click 合成终端提示音，遵循系统静音与前后台状态。
+
+--------------------------------------------------------------------------------
+四、版本迭代记录（Changelog）
+--------------------------------------------------------------------------------
+
+- v0.1.0 (versionCode = 100)：首个可用原生版本。实现 6 大可重排终端模块、Room 本地存储、离线农历/节气/节日倒计时、像素时间条、本地闹钟提醒、中英文/深浅主题与设置中心。
+- v0.1.1 (versionCode = 101)：升级 CMD 自然语言中文口语识别（如“明天早上七点刷牙”）、新增 CMD 执行结果可见反馈卡片（支持“查看日程 →”与“撤销”）、更换全新像素毛玻璃发光图标及多图标样式切换。
+- v0.1.2 (versionCode = 102)：修复连续录入多条日程时 agenda.log 因嵌套 RecyclerView 高度测量导致仅显示一条的 Bug（改为 LinearLayout 直接容器渲染 + 串行刷新 + 模块顺序未变守卫），修正滚动定位坐标并在 CMD 回执中补充当日日程总数统计。
+
+--------------------------------------------------------------------------------
+五、单元测试与产物（Tests & Artifacts）
+--------------------------------------------------------------------------------
+
+1. 本地单元测试（app/src/test/...，共 4 组 12 个用例）
+   - HolidayEngineTest.kt（2 用例）
+   - LunarCalendarTest.kt（3 用例）
+   - ModuleOrderTest.kt（2 用例）
+   - TerminalCommandParserTest.kt（5 用例，含连续两句“明天早上七点刷牙”与“明天早上九点看视频”解析验证）
+
+2. Release APK 归档路径（artifacts/）
+   - artifacts/v0.1.0/Terminal-Calendar-0.1.0.apk
+   - artifacts/v0.1.1/Terminal-Calendar-0.1.1.apk
+   - artifacts/v0.1.2/Terminal-Calendar-0.1.2.apk
+
+--------------------------------------------------------------------------------
+六、完整文件夹与文件目录（Directory Tree）
+--------------------------------------------------------------------------------
+
+说明：已省略 .gradle/、.kotlin/、app/build/ 等编译缓存与临时构建产物目录。
+
+TERMINAL CALENDAR/
+├── .gitignore
+├── PROJECT_TECH_DOC.txt                                # 本文档（项目简介、技术文档与目录结构）
+├── build.gradle.kts                                    # 顶层 Gradle 插件版本声明 (AGP / Kotlin / KSP)
+├── gradle.properties                                   # Gradle 构建属性配置
+├── gradlew                                             # Linux/macOS Gradle Wrapper 脚本
+├── gradlew.bat                                         # Windows Gradle Wrapper 脚本
+├── local.properties                                    # 本地 Android SDK 路径配置（不入库）
+├── settings.gradle.kts                                 # 工程名 TerminalCalendar 与模块包含 (:app)
+│
+├── gradle/
+│   └── wrapper/
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties                   # Gradle 8.10.2 分发配置
+│
+├── artifacts/                                          # 各版本已签名的 Release APK 归档
+│   ├── v0.1.0/
+│   │   └── Terminal-Calendar-0.1.0.apk
+│   ├── v0.1.1/
+│   │   └── Terminal-Calendar-0.1.1.apk
+│   └── v0.1.2/
+│       └── Terminal-Calendar-0.1.2.apk
+│
+└── app/
+    ├── build.gradle.kts                                # 模块构建配置、SDK 版本、签名与依赖列表
+    ├── proguard-rules.pro                              # R8 混淆规则
+    └── src/
+        ├── main/
+        │   ├── AndroidManifest.xml                     # 权限、组件及 6 组 Launcher activity-alias 声明
+        │   │
+        │   ├── assets/
+        │   │   └── FUSION_PIXEL_LICENSE.txt            # Fusion Pixel 字体 SIL OFL 1.1 开源许可
+        │   │
+        │   ├── java/net/everythingyuan/terminalcalendar/
+        │   │   ├── MainActivity.kt                     # 主界面逻辑与各模块数据绑定
+        │   │   ├── SettingsActivity.kt                 # 设置中心（主题/图标/名称/模块顺序/开关）
+        │   │   ├── TerminalCalendarApp.kt              # Application 入口与全局生命周期管理
+        │   │   │
+        │   │   ├── alarm/
+        │   │   │   ├── BootReceiver.kt                 # 开机广播重调度提醒
+        │   │   │   ├── EventReminderScheduler.kt       # AlarmManager 提醒调度与时间计算
+        │   │   │   └── ReminderReceiver.kt             # 到点通知构建与弹出
+        │   │   │
+        │   │   ├── audio/
+        │   │   │   └── TerminalSoundController.kt      # SoundPool 终端按键音控制
+        │   │   │
+        │   │   ├── calendar/
+        │   │   │   ├── HolidayEngine.kt                # 节日识别、倒计时与调休规则扩展接口
+        │   │   │   └── LunarCalendar.kt                # 1900–2100 农历与 24 节气离线引擎
+        │   │   │
+        │   │   ├── command/
+        │   │   │   └── TerminalCommandParser.kt        # 斜杠指令与中文自然语言日程解析器
+        │   │   │
+        │   │   ├── data/
+        │   │   │   ├── CalendarDatabase.kt             # Room 数据库实例定义
+        │   │   │   ├── EventCategory.kt                # 日程分类枚举（工作/日常/重要/纪念）
+        │   │   │   ├── EventDao.kt                     # 日程数据访问接口 (DAO)
+        │   │   │   └── EventEntity.kt                  # 日程表结构实体
+        │   │   │
+        │   │   ├── prefs/
+        │   │   │   └── AppPrefs.kt                     # SharedPreferences 配置读写与模块顺序归一化
+        │   │   │
+        │   │   └── ui/
+        │   │       ├── ActivityHeatmapView.kt          # 日程密度热力图自定义 View
+        │   │       ├── AgendaAdapter.kt                # AgendaListRenderer 日程列表动态绑定器
+        │   │       ├── AmbientStarfieldView.kt         # 背景动态星空粒子 Canvas View
+        │   │       ├── AppIdentityManager.kt           # 动态桌面图标与名称别名切换器
+        │   │       ├── EventEditorDialog.kt            # 日程新建/编辑弹窗
+        │   │       ├── MonthCalendarView.kt            # 月历网格与角标自定义 View
+        │   │       ├── PixelBarRenderer.kt             # 像素流光条与进度色块渲染工具
+        │   │       └── PixelTimeBarView.kt             # 时间进度像素流光条 View
+        │   │
+        │   └── res/
+        │       ├── drawable/
+        │       │   ├── bg_input_rounded.xml
+        │       │   ├── bg_pill_neutral.xml
+        │       │   ├── bg_terminal_action.xml
+        │       │   ├── bg_terminal_bar.xml
+        │       │   ├── bg_terminal_panel.xml
+        │       │   ├── bg_terminal_selected.xml
+        │       │   ├── ic_launcher_monochrome.xml
+        │       │   └── ic_notif_pixel_calendar.xml
+        │       ├── font/
+        │       │   └── fusion_pixel_12px_zh_hans.ttf   # 内嵌像素中英文字体
+        │       ├── layout/
+        │       │   ├── activity_main.xml               # 主页面（含 6 大模块容器）
+        │       │   ├── activity_settings.xml           # 设置中心布局
+        │       │   ├── dialog_event_editor.xml         # 日程编辑弹窗布局
+        │       │   ├── item_agenda_event.xml           # 单条日程行布局
+        │       │   └── item_layout_module.xml          # 设置中模块排序列表项布局
+        │       ├── mipmap-anydpi-v26/                  # 自适应图标 XML（dark / light / light_vivid）
+        │       ├── mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/
+        │       │                                       # 5 套 DPI 分辨率 × 3 套图标前景色与完整图标
+        │       ├── raw/
+        │       │   └── yuan_click.wav                  # 28ms 终端按键音效文件
+        │       ├── values/
+        │       │   ├── colors.xml                      # 浅色主题色板
+        │       │   ├── ic_launcher_background.xml
+        │       │   ├── strings.xml                     # 中英文应用名称与通知渠道文案
+        │       │   └── themes.xml                      # 应用主题样式定义
+        │       └── values-night/
+        │           └── colors.xml                      # 深色（AMOLED 纯黑）主题色板
+        │
+        └── test/java/net/everythingyuan/terminalcalendar/
+            ├── HolidayEngineTest.kt                    # 节日与倒计时单元测试
+            ├── LunarCalendarTest.kt                    # 农历与节气单元测试
+            ├── ModuleOrderTest.kt                      # 模块排序归一化单元测试
+            └── TerminalCommandParserTest.kt            # 指令与自然语言解析单元测试
+
+================================================================================

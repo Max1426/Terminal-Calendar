@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.YuanTerminal" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:fontFamily">@font/fusion_pixel_12px_zh_hans</item>
+        <item name="fontFamily">@font/fusion_pixel_12px_zh_hans</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:windowBackground">@color/exp_bg</item>
+        <item name="colorPrimary">@color/exp_accent</item>
+        <item name="colorSecondary">@color/exp_accent</item>
+        <item name="colorSurface">@color/exp_card_bg</item>
+        <item name="android:textColorPrimary">@color/exp_text_primary</item>
+        <item name="android:textColorSecondary">@color/exp_text_secondary</item>
+        <item name="android:textColorHint">@color/exp_text_hint</item>
+        <item name="android:soundEffectsEnabled">false</item>
+    </style>
+
+    <style name="Theme.YuanTerminal.Dialog" parent="Theme.MaterialComponents.DayNight.Dialog">
+        <item name="android:fontFamily">@font/fusion_pixel_12px_zh_hans</item>
+        <item name="fontFamily">@font/fusion_pixel_12px_zh_hans</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="colorPrimary">@color/exp_accent</item>
+        <item name="colorSurface">@color/exp_card_bg</item>
+        <item name="android:windowBackground">@drawable/bg_terminal_panel</item>
+    </style>
+</resources>
